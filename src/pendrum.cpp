@@ -1,14 +1,14 @@
 #include "settings.hpp"
 #include "PIDlib.cpp"
 #include "BNO055Controller.hpp"
-#include "DRV8830Controller.hpp"
+#include "DRV8835Controller.hpp"
 
 PendrumSettings pendrumSettings;
 
 PID pid(1.0, 0.1, 0.01, true);
 BNO055Controller bno(pendrumSettings.sdaPin, pendrumSettings.sclPin, pendrumSettings.bnoAddress);
 
-DRV8830Controller drive(pendrumSettings.sdaPin, pendrumSettings.sclPin, false, pendrumSettings.drvAddress);
+DRV8835Controller drive(pendrumSettings.motorIn1Pin, pendrumSettings.motorIn2Pin);
 
 
 float gyroX = 0.0f;

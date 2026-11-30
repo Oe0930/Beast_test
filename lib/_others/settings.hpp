@@ -63,5 +63,7 @@ struct PendrumSettings
     const int sdaPin = 32;
     const int sclPin = 27;
     const uint8_t bnoAddress = 0x28;
-    const uint8_t drvAddress = 0x60;
+
+    const uint8_t motorIn1Pin = 12;
+    const uint8_t motorIn2Pin = 14;
 };
