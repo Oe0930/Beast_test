@@ -16,30 +16,26 @@ uint32_t preUs = 0;
 
 float target = 0;
 
-void setup()
-{
-    Serial.begin(115200);
-    delay(1000);
-
-    //bno.setUp();
-    //bno.calibrate(false, true);
-
-    drive.setUp();
-
-    //setupTargetAngle();
-}
-
 void setupTargetAngle()
 {
     delay(1000);
     target = 0;
 }
 
+void setup()
+{
+    Serial.begin(115200);
+    delay(1000);
+
+    bno.Setup();
+
+    drive.setUp();
+
+    setupTargetAngle();
+}
+
 void loop()
 {
-    drive.setSpeed(0.5f);
-    return;
-
     bno.Update(true, true);
 
     drive.setSpeed(pid.calculate(target - bno.getEuler().x));
