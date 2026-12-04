@@ -1,9 +1,10 @@
 #include "BNO055Controller.hpp"
+#include <cmath>
 
 void BNO055Controller::Setup()
 {
     Wire.begin(sdaPin, sclPin);
-    Wire.setClock(100000);
+    Wire.setClock(50000);
     Wire.setTimeOut(100);
 
     if (!bno.begin())
@@ -14,6 +15,7 @@ void BNO055Controller::Setup()
             delay(1000);
         }
     }
+    Wire.setClock(50000);
 }
 
 bool BNO055Controller::readRegisters(uint8_t address, uint8_t* data, uint8_t length)
@@ -75,6 +77,47 @@ bool BNO055Controller::TryUpdateEuler()
     euler.x = decode(data);
     euler.y = decode(data + 2);
     euler.z = decode(data + 4);
+    return true;
+}
+
+bool BNO055Controller::TryUpdateQuaternion()
+{
+    uint8_t status[5];
+    if (!readRegisters(0x39, status, sizeof(status)))
+    {
+        return false;
+    }
+    if (status[0] != 5 || status[1] != 0 || status[4] != OPERATION_MODE_NDOF)
+    {
+        return false;
+    }
+
+    uint8_t data[8];
+    if (!readRegisters(0x20, data, sizeof(data)))
+    {
+        return false;
+    }
+    const auto decode = [](const uint8_t* bytes)
+    {
+        const uint16_t word = static_cast<uint16_t>(bytes[0])
+                            | (static_cast<uint16_t>(bytes[1]) << 8);
+        return static_cast<int16_t>(word) / 16384.0;
+    };
+    Quaternion<double> candidate(decode(data), decode(data + 2),
+                                 decode(data + 4), decode(data + 6));
+    const double normSquared = candidate.w * candidate.w + candidate.x * candidate.x
+                             + candidate.y * candidate.y + candidate.z * candidate.z;
+    // 大きく崩れた値や全成分ゼロを拒否。小さな量子化誤差は正規化する。
+    if (!std::isfinite(normSquared) || normSquared < 0.9 || normSquared > 1.1)
+    {
+        return false;
+    }
+    const double norm = std::sqrt(normSquared);
+    candidate.w /= norm;
+    candidate.x /= norm;
+    candidate.y /= norm;
+    candidate.z /= norm;
+    quaternion = candidate;
     return true;
 }
 

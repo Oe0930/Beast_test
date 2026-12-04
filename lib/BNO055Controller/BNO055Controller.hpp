@@ -52,6 +52,8 @@ class BNO055Controller
     // 旋回制御用。通信・NDOF動作状態を確認し、成功時だけ角度を更新する。
     // falseの場合、以前の角度を使って走行を続けてはいけない。
     bool TryUpdateEuler();
+    // 通信・NDOF状態と単位クォータニオンを検証。失敗時は保存値を変更しない。
+    bool TryUpdateQuaternion();
 
     Vector3<double> getEuler() { return euler; }
     Vector3<double> getGyro() { return gyro; }
